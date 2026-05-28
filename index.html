@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RE:CORE // Technical Reverse Engineering & Software Analysis HUD</title>
+    <!-- Technical & Monospaced Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,800;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Solder / Circuit Animation Layer -->
+    <canvas id="circuit-bg"></canvas>
+    
+    <!-- Retro CRT Scanline Overlay -->
+    <div class="scanlines"></div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        
+        <!-- HEADER PANEL -->
+        <header class="app-header">
+            <div class="header-branding">
+                <span class="logo-pulse"></span>
+                <h1 id="main-title">RE:CORE // BINARY_DECOMPILER_HUD</h1>
+                <span class="hud-badge accent-cyan">SYS_STATUS: ONLINE</span>
+                <span class="hud-badge accent-purple" id="binary-hash-badge">TARGET: crackme_v2.bin</span>
+                <span class="hud-badge hide-mobile">SHA256: 8F2D01AA9B...</span>
+            </div>
+            <div class="header-controls">
+                <button class="sys-btn" id="audio-toggle" title="Toggle audio synthesis">
+                    <span id="audio-icon">🔇</span> AUDIO: OFF
+                </button>
+                <div class="clock-display" id="system-clock">00:00:00</div>
+            </div>
+        </header>
+
+        <!-- GRID SYSTEM: THREE COLUMNS -->
+        <main class="hud-grid">
+            
+            <!-- COLUMN 1: LEFT SIDEBAR - RE_TOOLCHAIN -->
+            <section class="hud-panel left-panel" id="sec-toolchain">
+                <div class="panel-header">
+                    <h2><span class="header-icon">🔧</span> RE_TOOLCHAIN</h2>
+                    <span class="panel-subtitle">REVERSE ENGINE STACK</span>
+                </div>
+                
+                <div class="panel-body">
+                    <!-- Tool Select Tabs -->
+                    <div class="tool-tabs">
+                        <button class="tab-btn active" data-tool="x64dbg">x64dbg</button>
+                        <button class="tab-btn" data-tool="ida">IDA Pro</button>
+                        <button class="tab-btn" data-tool="ghidra">Ghidra</button>
+                        <button class="tab-btn" data-tool="frida">Frida</button>
+                    </div>
+
+                    <!-- Dynamic Tool Viewer Card -->
+                    <div class="tool-card" id="tool-viewer">
+                        <div class="card-inner">
+                            <h3 id="tool-title" class="accent-cyan">x64dbg // Dynamic Debugger</h3>
+                            <div class="tool-meta">
+                                <span class="meta-tag">Type: Dynamic Analysis</span>
+                                <span class="meta-tag">License: Open Source</span>
+                            </div>
+                            
+                            <p id="tool-desc" class="panel-text">
+                                An open-source x64/x32 debugger for windows. Used heavily for dynamic analysis, malware analysis, executable cracking, and binary patching. It provides real-time state analysis of memory registers, disassembly views, and the call stack.
+                            </p>
+
+                            <div class="divider"></div>
+
+                            <div class="technical-table-container">
+                                <h4 class="table-title">PRIMARY OPERATIONAL CAPABILITIES</h4>
+                                <table class="technical-table" id="tool-specs-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Feature</th>
+                                            <th>Capability</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tool-specs-body">
+                                        <!-- Populated dynamically via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="divider"></div>
+
+                            <div class="tool-hotkeys">
+                                <h4 class="hotkeys-title">DEFAULT KEYBINDINGS</h4>
+                                <div class="hotkeys-grid" id="tool-hotkeys-list">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMN 2: CENTER PANEL - INTERACTIVE WORKSPACE -->
+            <section class="hud-panel center-panel" id="sec-workspace">
+                <div class="panel-header">
+                    <div class="workspace-tabs">
+                        <button class="workspace-tab-btn active" data-workspace="patcher">
+                            <span class="tab-dot"></span> [ VISUALIZER_01: CONTROL_FLOW_CRACKER ]
+                        </button>
+                        <button class="workspace-tab-btn" data-workspace="debugger">
+                            <span class="tab-dot"></span> [ VISUALIZER_02: CPU_DEBUGGER_SIM ]
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-body flex-layout">
+                    
+                    <!-- WORKSPACE 1: CONTROL FLOW CRACKER -->
+                    <div class="workspace-content active" id="workspace-patcher">
+                        <div class="workspace-intro">
+                            <h3>BINARY CRACKING & CONTROL FLOW GRAPH (CFG)</h3>
+                            <p class="panel-text">
+                                Software checking license keys executes a branch decision. A decompiler constructs a <strong>Control Flow Graph (CFG)</strong> showing block jumps. 
+                                In static analysis, changing the assembly jump instruction can override validation entirely.
+                            </p>
+                        </div>
+
+                        <!-- Patcher Modules Layout -->
+                        <div class="patcher-split">
+                            <!-- Left: Disassembly Code & Patch Trigger -->
+                            <div class="patcher-disasm-view">
+                                <div class="sub-panel-header">
+                                    <span>DISASSEMBLY INSTRUCTIONS</span>
+                                    <span class="accent-cyan">LOC_0x7FF7492B104F</span>
+                                </div>
+                                <div class="assembly-code-box">
+                                    <div class="asm-line" data-line="0">
+                                        <span class="asm-addr">0x7FF7492B104F</span>
+                                        <span class="asm-bytes">48 85 C0</span>
+                                        <span class="asm-op">test</span>
+                                        <span class="asm-args">rax, rax</span>
+                                        <span class="asm-comment">; rax = validate_license()</span>
+                                    </div>
+                                    <div class="asm-line active-branch" data-line="1" id="patchable-asm-line">
+                                        <span class="asm-addr">0x7FF7492B1052</span>
+                                        <span class="asm-bytes" id="asm-bytes-patch">74 18</span>
+                                        <span class="asm-op accent-purple" id="asm-op-patch">jz</span>
+                                        <span class="asm-args" id="asm-args-patch">loc_fail</span>
+                                        <span class="asm-comment" id="asm-comment-patch">; Jump if key is invalid (0)</span>
+                                    </div>
+                                    <div class="asm-line" data-line="2">
+                                        <span class="asm-addr">0x7FF7492B1054</span>
+                                        <span class="asm-bytes">B8 01 00 00 00</span>
+                                        <span class="asm-op">mov</span>
+                                        <span class="asm-args">eax, 1</span>
+                                        <span class="asm-comment">; Key matches: load success code</span>
+                                    </div>
+                                    <div class="asm-line" data-line="3">
+                                        <span class="asm-addr">0x7FF7492B1059</span>
+                                        <span class="asm-bytes">EB 05</span>
+                                        <span class="asm-op">jmp</span>
+                                        <span class="asm-args">loc_exit</span>
+                                        <span class="asm-comment">; Proceed to application menu</span>
+                                    </div>
+                                    <div class="asm-line" data-line="4" id="loc-fail-line">
+                                        <span class="asm-addr">0x7FF7492B105B</span>
+                                        <span class="asm-bytes">31 C0</span>
+                                        <span class="asm-op">xor</span>
+                                        <span class="asm-args">eax, eax</span>
+                                        <span class="asm-comment">; loc_fail: clear eax (failure)</span>
+                                    </div>
+                                </div>
+
+                                <div class="patcher-controls">
+                                    <button class="sys-btn accent-purple-btn" id="btn-toggle-patch">
+                                        🔧 PATCH ASSEMBLY INSTRUCTION
+                                    </button>
+                                    <button class="sys-btn accent-green-btn" id="btn-run-patched">
+                                        ⚡ EXECUTE COMPILED MEMORY
+                                    </button>
+                                </div>
+
+                                <div class="binary-patch-matrix">
+                                    <div class="matrix-title">BINARY PATCH STATE</div>
+                                    <div class="matrix-row">
+                                        <span>Status:</span>
+                                        <span id="patch-status" class="accent-purple">ORIGINAL UNPATCHED</span>
+                                    </div>
+                                    <div class="matrix-row">
+                                        <span>Target Hex:</span>
+                                        <span id="patch-hex-diff">74 18 ➡️ UNTOUCHED</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Control Flow Graph (CFG) Visualizer -->
+                            <div class="patcher-cfg-view">
+                                <div class="sub-panel-header">
+                                    <span>CONTROL FLOW GRAPH (CFG)</span>
+                                    <span class="accent-purple" id="cfg-patch-lbl">STATE: ORIGINAL</span>
+                                </div>
+                                
+                                <div class="cfg-graph-container">
+                                    <!-- CFG Nodes (SVG / CSS nodes) -->
+                                    <div class="cfg-node" id="cfg-node-start">
+                                        <div class="node-title">loc_validate</div>
+                                        <div class="node-body">
+                                            call validate_license<br>
+                                            test rax, rax
+                                        </div>
+                                    </div>
+
+                                    <!-- SVG Connective Lines and Branches -->
+                                    <svg class="cfg-connections" id="cfg-lines">
+                                        <defs>
+                                            <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#bd00ff"/>
+                                            </marker>
+                                            <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#39ff14"/>
+                                            </marker>
+                                            <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff007f"/>
+                                            </marker>
+                                        </defs>
+                                        <!-- Connectors will be dynamically updated by resizing and JS -->
+                                        <path id="path-start-to-decision" d="M 120,50 L 120,80" stroke="#bd00ff" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+                                        
+                                        <!-- True path (green) -->
+                                        <path id="path-to-success" d="M 80,135 L 45,150 L 45,185" stroke="#39ff14" stroke-width="2" fill="none" marker-end="url(#arrow-green)"/>
+                                        
+                                        <!-- False path (red) -->
+                                        <path id="path-to-fail" d="M 160,135 L 195,150 L 195,185" stroke="#ff007f" stroke-width="2" fill="none" marker-end="url(#arrow-red)"/>
+                                    </svg>
+
+                                    <div class="cfg-node decision-node" id="cfg-node-decision">
+                                        <div class="node-title">jz loc_fail</div>
+                                        <div class="node-body">
+                                            <span class="accent-purple" id="cfg-asm-check">jz loc_fail (0x7FF7..1052)</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="cfg-node success-node" id="cfg-node-success">
+                                        <div class="node-title accent-green-text">loc_success (Granted)</div>
+                                        <div class="node-body">
+                                            mov eax, 1<br>
+                                            print "Access Granted"
+                                        </div>
+                                    </div>
+
+                                    <div class="cfg-node fail-node" id="cfg-node-fail">
+                                        <div class="node-title accent-red-text">loc_fail (Denied)</div>
+                                        <div class="node-body">
+                                            xor eax, eax<br>
+                                            print "Invalid Key!"
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- CFG Flow Overlay Signals (Animating light points along branches) -->
+                                    <div class="pulse-particle" id="pulse-particle-main"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WORKSPACE 2: ACTIVE CPU DEBUGGER -->
+                    <div class="workspace-content" id="workspace-debugger">
+                        <div class="workspace-intro">
+                            <h3>x64dbg CPU REGISTER & RUNTIME SIMULATOR</h3>
+                            <p class="panel-text">
+                                Step through executable memory dynamically. You are inspecting a mock validation loop checking characters of a serial string <code>"RECRK"</code> against memory registers. Watch RAX/RBX change with each "Single Step"!
+                            </p>
+                        </div>
+
+                        <!-- Control Buttons Bar -->
+                        <div class="debugger-toolbar">
+                            <button class="sys-btn accent-cyan-btn" id="btn-dbg-step">
+                                ➡️ STEP OVER (F8)
+                            </button>
+                            <button class="sys-btn accent-purple-btn" id="btn-dbg-step-in">
+                                ⬇️ STEP INTO (F7)
+                            </button>
+                            <button class="sys-btn" id="btn-dbg-reset">
+                                🔄 RESET DEBUGGER
+                            </button>
+                            <div class="dbg-speed-display hide-mobile">
+                                STEP MODE: <span class="accent-cyan">MANUAL_INSPECT</span>
+                            </div>
+                        </div>
+
+                        <!-- Grid representing CPU sections -->
+                        <div class="debugger-layout-grid">
+                            
+                            <!-- Left Sub-column: Disassembler View -->
+                            <div class="debugger-panel dbg-disasm-panel">
+                                <div class="sub-panel-header">
+                                    <span>disassembly: target_validation_loop</span>
+                                    <span class="accent-green">RIP POINTING</span>
+                                </div>
+                                <div class="debugger-asm-rows" id="dbg-instructions-container">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Right Sub-column: Registers and Stack Split -->
+                            <div class="dbg-side-data">
+                                <!-- CPU Registers Panel -->
+                                <div class="debugger-panel dbg-registers-panel">
+                                    <div class="sub-panel-header">
+                                        <span>CPU REGISTERS (AMD64)</span>
+                                        <span class="accent-cyan">EFLAGS CONTEXT</span>
+                                    </div>
+                                    <div class="registers-table-container">
+                                        <table class="registers-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Register</th>
+                                                    <th>Value (Hexadecimal)</th>
+                                                    <th>Dec/ASCII</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="dbg-registers-body">
+                                                <!-- Dynamic JS registers -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Memory Stack Panel -->
+                                <div class="debugger-panel dbg-stack-panel">
+                                    <div class="sub-panel-header">
+                                        <span>CALL STACK (ESP/RSP OFFSET)</span>
+                                        <span class="accent-purple">STACK POINTER</span>
+                                    </div>
+                                    <div class="stack-rows" id="dbg-stack-container">
+                                        <!-- Dynamic stack rows -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMN 3: RIGHT SIDEBAR - RE_KNOWLEDGE_VAULT -->
+            <section class="hud-panel right-panel" id="sec-knowledge">
+                <div class="panel-header">
+                    <h2><span class="header-icon">📂</span> KNOWLEDGE_VAULT</h2>
+                    <span class="panel-subtitle">REVERSE ENGINEERING METHODS</span>
+                </div>
+
+                <div class="panel-body accordion-wrapper">
+                    <!-- Tech Card 1 -->
+                    <div class="vault-card expanded" data-card="static">
+                        <div class="vault-card-header">
+                            <h3>STATIC ANALYSIS METHODOLOGY</h3>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="vault-card-body">
+                            <p class="panel-text">
+                                The inspection of software components without executing the binary. This is the initial defense scan stage.
+                            </p>
+                            <ul class="technical-bullet-list">
+                                <li><strong>Signature Scanning:</strong> Using YARA to find specific byte patterns, hashes, and packed compilers.</li>
+                                <li><strong>Strings Extraction:</strong> Reading ascii/unicode literals within the binary to extract domains, passwords, and log messages.</li>
+                                <li><strong>Heuristics:</strong> Examining the Portable Executable (PE) header for anomalous section permissions (e.g., writable & executable).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tech Card 2 -->
+                    <div class="vault-card" data-card="dynamic">
+                        <div class="vault-card-header">
+                            <h3>DYNAMIC ANALYSIS PIPELINE</h3>
+                            <span class="toggle-icon">▲</span>
+                        </div>
+                        <div class="vault-card-body">
+                            <p class="panel-text">
+                                The analysis of application behavior during execution inside virtualized secure sandboxes.
+                            </p>
+                            <ul class="technical-bullet-list">
+                                <li><strong>API Hooking:</strong> Intercepting DLL functions (like <code>RegOpenKeyEx</code> or <code>InternetConnect</code>) to observe external interactions.</li>
+                                <li><strong>Trace Debugging:</strong> Setting breakpoints on memory reads/writes to isolate cryptographic algorithms.</li>
+                                <li><strong>Network Sniffing:</strong> Routing all process communications through tools like Wireshark to decipher raw byte frames.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tech Card 3 -->
+                    <div class="vault-card" data-card="antidebug">
+                        <div class="vault-card-header">
+                            <h3>ANTI-DEBUGGING TRICKS</h3>
+                            <span class="toggle-icon">▲</span>
+                        </div>
+                        <div class="vault-card-body">
+                            <p class="panel-text">
+                                Barriers injected by developers to break disassemblers and detect dynamic inspection processes.
+                            </p>
+                            <ul class="technical-bullet-list">
+                                <li><strong>PEB Inspection:</strong> Reading the Process Environment Block structure direct flag: <code>BeingDebugged</code>.</li>
+                                <li><strong>API Inquiries:</strong> Invoking Windows Kernel queries: <code>IsDebuggerPresent()</code> or <code>CheckRemoteDebuggerPresent()</code>.</li>
+                                <li><strong>Timing Discrepancies:</strong> Measuring delta loops using <code>RDTSC</code> (Read Time-Stamp Counter) instructions to notice debugging delays.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tech Card 4 -->
+                    <div class="vault-card" data-card="obfuscation">
+                        <div class="vault-card-header">
+                            <h3>PACKERS & PROTECTORS</h3>
+                            <span class="toggle-icon">▲</span>
+                        </div>
+                        <div class="vault-card-body">
+                            <p class="panel-text">
+                                Binary wrappers that compress or virtualize underlying executables, hiding imports and actual instructions.
+                            </p>
+                            <ul class="technical-bullet-list">
+                                <li><strong>Control Flow Flattening:</strong> Breaking standard loops and conditions into a giant state-machine switch-case loop to obscure logic flow.</li>
+                                <li><strong>Import Table Obfuscation:</strong> Resolving Windows APIs at runtime via custom hashes rather than storing import names.</li>
+                                <li><strong>Packers:</strong> Compressing code sections, unpacking them in memory at load, and jumping to the OEP (Original Entry Point).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM CONSOLE / TERMINAL LOG -->
+        <footer class="app-footer">
+            <div class="console-panel">
+                <div class="console-header">
+                    <span class="console-title"><span class="cursor-blink">></span> SYSTEM_TERMINAL_SHELL</span>
+                    <span class="console-status-text">PROCESS_PID: [2408] // LINKED_PORT: COM4</span>
+                </div>
+                <div class="console-output-box" id="terminal-output">
+                    <!-- Dynamic console records go here -->
+                </div>
+                <div class="console-input-row">
+                    <span class="prompt-prefix">visitor@re-core:~#</span>
+                    <input type="text" id="terminal-input-field" autocomplete="off" placeholder="Enter shell command (type /help or /patch)...">
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

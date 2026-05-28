@@ -1,0 +1,1316 @@
+/* ==========================================================================
+   RE:CORE SYSTEM STYLESHEET
+   Description: Cybernetic IDE Terminal CSS with Glassmorphism and Neon Accents
+   ========================================================================== */
+
+/* 1. INITIAL CUSTOM PROPERTIES & VARIABLES */
+:root {
+    --bg-darkest: #040508;
+    --bg-darker: #090b11;
+    --bg-dark: #101420;
+    --bg-panel: rgba(12, 16, 28, 0.78);
+    --bg-glass: rgba(16, 22, 38, 0.65);
+    
+    --color-cyan: #00f0ff;
+    --color-cyan-glow: rgba(0, 240, 255, 0.35);
+    --color-cyan-dim: rgba(0, 240, 255, 0.15);
+    
+    --color-purple: #bd00ff;
+    --color-purple-glow: rgba(189, 0, 255, 0.35);
+    --color-purple-dim: rgba(189, 0, 255, 0.12);
+    
+    --color-green: #39ff14;
+    --color-green-glow: rgba(57, 255, 20, 0.4);
+    --color-green-dim: rgba(57, 255, 20, 0.15);
+    
+    --color-red: #ff0055;
+    --color-red-glow: rgba(255, 0, 85, 0.4);
+    --color-red-dim: rgba(255, 0, 85, 0.15);
+    
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #475569;
+    
+    --border-cyan: rgba(0, 240, 255, 0.25);
+    --border-purple: rgba(189, 0, 255, 0.25);
+    --border-green: rgba(57, 255, 20, 0.25);
+    --border-dim: rgba(255, 255, 255, 0.08);
+
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    --font-tech: 'Share Tech Mono', sans-serif;
+    
+    --shadow-neon: 0 0 15px var(--color-cyan-glow);
+    --shadow-neon-purple: 0 0 15px var(--color-purple-glow);
+}
+
+/* 2. BASE RESET & INITIAL SETTINGS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-cyan-dim) var(--bg-darkest);
+}
+
+body {
+    background-color: var(--bg-darkest);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    letter-spacing: 0.03em;
+}
+
+canvas#circuit-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: auto;
+}
+
+/* 3. RETRO CRT EFFECT LAYERS */
+.scanlines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+    ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.06),
+        rgba(0, 255, 0, 0.02),
+        rgba(0, 0, 255, 0.06)
+    );
+    background-size: 100% 4px, 6px 100%;
+    z-index: 999;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.scanlines::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.12) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 1000;
+    pointer-events: none;
+}
+
+/* 4. MAIN APP CONTAINER LAYOUT */
+.app-container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    background: radial-gradient(circle at 50% 50%, rgba(12, 18, 35, 0.35) 0%, rgba(4, 5, 8, 0.95) 100%);
+    border: 1px solid rgba(0, 240, 255, 0.1);
+    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8);
+}
+
+/* 5. APP HEADER */
+.app-header {
+    height: 50px;
+    background: rgba(8, 10, 18, 0.9);
+    border-bottom: 2px solid var(--border-cyan);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 240, 255, 0.1);
+    z-index: 10;
+}
+
+.header-branding {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-pulse {
+    width: 10px;
+    height: 10px;
+    background-color: var(--color-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--color-cyan);
+    animation: flash 1.5s infinite alternate;
+}
+
+.app-header h1 {
+    font-family: var(--font-tech);
+    font-size: 20px;
+    font-weight: normal;
+    color: var(--text-primary);
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+    letter-spacing: 0.08em;
+}
+
+.hud-badge {
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    border: 1px solid currentColor;
+    background: rgba(0,0,0,0.35);
+}
+
+.accent-cyan {
+    color: var(--color-cyan);
+    box-shadow: inset 0 0 5px var(--color-cyan-dim);
+}
+
+.accent-purple {
+    color: var(--color-purple);
+    box-shadow: inset 0 0 5px var(--color-purple-dim);
+}
+
+.accent-green {
+    color: var(--color-green);
+    box-shadow: inset 0 0 5px var(--color-green-dim);
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.sys-btn {
+    background: rgba(16, 22, 38, 0.8);
+    border: 1px solid var(--border-cyan);
+    color: var(--color-cyan);
+    font-family: var(--font-tech);
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.25s ease;
+    letter-spacing: 0.05em;
+    font-size: 12px;
+}
+
+.sys-btn:hover {
+    background: var(--color-cyan);
+    color: var(--bg-darkest);
+    box-shadow: 0 0 10px var(--color-cyan-glow);
+    text-shadow: none;
+}
+
+.sys-btn:active {
+    transform: scale(0.97);
+}
+
+.accent-purple-btn {
+    border-color: var(--border-purple);
+    color: var(--color-purple);
+}
+.accent-purple-btn:hover {
+    background: var(--color-purple);
+    color: white;
+    box-shadow: 0 0 10px var(--color-purple-glow);
+}
+
+.accent-green-btn {
+    border-color: var(--border-green);
+    color: var(--color-green);
+}
+.accent-green-btn:hover {
+    background: var(--color-green);
+    color: var(--bg-darkest);
+    box-shadow: 0 0 10px var(--color-green-glow);
+}
+
+.accent-cyan-btn {
+    border-color: var(--border-cyan);
+    color: var(--color-cyan);
+}
+
+.clock-display {
+    font-family: var(--font-tech);
+    font-size: 18px;
+    color: var(--color-cyan);
+    background: rgba(0, 0, 0, 0.4);
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border-dim);
+    letter-spacing: 0.05em;
+}
+
+/* 6. MAIN HUD GRID LAYOUT */
+.hud-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 310px 1fr 330px;
+    gap: 15px;
+    padding: 15px;
+    height: calc(100vh - 200px); /* Account for Header and Terminal Footer */
+    overflow: hidden;
+}
+
+/* 7. REUSABLE GLASS HUD PANELS */
+.hud-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    border-top: 3px solid var(--color-cyan);
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(0, 240, 255, 0.03);
+}
+
+.hud-panel:hover {
+    border-color: rgba(0, 240, 255, 0.4);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 240, 255, 0.06);
+}
+
+.left-panel {
+    border-top-color: var(--color-cyan);
+}
+
+.center-panel {
+    border-top-color: var(--color-purple);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(189, 0, 255, 0.03);
+}
+.center-panel:hover {
+    border-color: rgba(189, 0, 255, 0.4);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(189, 0, 255, 0.06);
+}
+
+.right-panel {
+    border-top-color: var(--color-cyan);
+}
+
+/* PANEL HEADER */
+.panel-header {
+    background: rgba(15, 23, 42, 0.9);
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--border-dim);
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header h2 {
+    font-family: var(--font-tech);
+    font-size: 15px;
+    font-weight: normal;
+    color: var(--text-primary);
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-icon {
+    font-size: 14px;
+}
+
+.panel-subtitle {
+    font-size: 9px;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+.panel-body {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.panel-text {
+    color: var(--text-secondary);
+    line-height: 1.5;
+    font-size: 12px;
+}
+
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-dim) 10%, var(--border-dim) 90%, transparent);
+    width: 100%;
+}
+
+/* 8. LEFT SIDEBAR: TOOL TAB LISTS & DETAILS */
+.tool-tabs {
+    display: flex;
+    gap: 5px;
+}
+
+.tool-tabs .tab-btn {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border-dim);
+    color: var(--text-secondary);
+    padding: 6px 4px;
+    cursor: pointer;
+    font-family: var(--font-tech);
+    font-size: 11px;
+    transition: all 0.2s ease;
+    border-radius: 3px 3px 0 0;
+}
+
+.tool-tabs .tab-btn:hover {
+    color: var(--color-cyan);
+    border-color: var(--border-cyan);
+    background: rgba(0, 240, 255, 0.05);
+}
+
+.tool-tabs .tab-btn.active {
+    background: var(--bg-dark);
+    color: var(--color-cyan);
+    border-color: var(--border-cyan);
+    border-bottom: 2px solid var(--color-cyan);
+    text-shadow: 0 0 5px var(--color-cyan-glow);
+}
+
+.tool-card {
+    background: rgba(10, 14, 26, 0.85);
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.card-inner {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tool-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.meta-tag {
+    font-size: 9px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border-dim);
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: var(--text-secondary);
+}
+
+/* Technical Specification Table */
+.technical-table-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.table-title {
+    font-family: var(--font-tech);
+    font-size: 11px;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+    border-left: 2px solid var(--color-cyan);
+    padding-left: 6px;
+}
+
+.technical-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.technical-table th, .technical-table td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.technical-table th {
+    background: rgba(0,0,0,0.3);
+    color: var(--text-primary);
+    font-family: var(--font-tech);
+    letter-spacing: 0.03em;
+}
+
+.technical-table td strong {
+    color: var(--color-cyan);
+}
+
+/* Tool Hotkeys Grid */
+.tool-hotkeys {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hotkeys-title {
+    font-family: var(--font-tech);
+    font-size: 11px;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+    border-left: 2px solid var(--color-cyan);
+    padding-left: 6px;
+}
+
+.hotkeys-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+}
+
+.hotkey-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.2);
+    padding: 5px 8px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.hotkey-key {
+    background: rgba(16, 22, 38, 0.8);
+    border: 1px solid var(--border-cyan);
+    color: var(--color-cyan);
+    font-family: var(--font-tech);
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 11px;
+    box-shadow: 0 0 5px var(--color-cyan-dim);
+}
+
+.hotkey-action {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+/* 9. CENTER PANEL: INTERACTIVE WORKSPACE TABS & MODULES */
+.flex-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+}
+
+.workspace-tabs {
+    display: flex;
+    gap: 15px;
+}
+
+.workspace-tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-family: var(--font-tech);
+    font-size: 13px;
+    padding: 5px 0 3px 0;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+    letter-spacing: 0.06em;
+}
+
+.workspace-tab-btn:hover {
+    color: var(--text-primary);
+}
+
+.workspace-tab-btn .tab-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+    display: inline-block;
+    transition: all 0.25s ease;
+}
+
+.workspace-tab-btn.active {
+    color: var(--color-purple);
+    text-shadow: 0 0 8px var(--color-purple-glow);
+}
+
+.workspace-tab-btn.active .tab-dot {
+    background-color: var(--color-purple);
+    box-shadow: 0 0 8px var(--color-purple);
+}
+
+.workspace-tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -11px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-purple);
+    box-shadow: 0 0 10px var(--color-purple-glow);
+}
+
+.workspace-content {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 15px;
+    overflow-y: auto;
+    gap: 15px;
+}
+
+.workspace-content.active {
+    display: flex;
+}
+
+.workspace-intro h3 {
+    font-family: var(--font-tech);
+    font-size: 15px;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+}
+
+.workspace-intro .panel-text {
+    line-height: 1.4;
+    font-size: 12px;
+}
+
+/* =========================================
+   VISUALIZER 1: CONTROL FLOW GRAPH & PATCHER
+   ========================================= */
+.patcher-split {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 15px;
+    min-height: 360px;
+}
+
+.sub-panel-header {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border-dim);
+    border-bottom: none;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-tech);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    border-radius: 4px 4px 0 0;
+}
+
+.patcher-disasm-view, .patcher-cfg-view {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Assembly Code Viewer Box */
+.assembly-code-box {
+    flex: 1;
+    background: rgba(5, 7, 12, 0.9);
+    border: 1px solid var(--border-dim);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 220px;
+}
+
+.asm-line {
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    padding: 4px 6px;
+    border-radius: 2px;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+}
+
+.asm-line:hover {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.04);
+}
+
+.asm-line.active-branch {
+    background: var(--color-purple-dim);
+    border: 1px dashed var(--border-purple);
+    color: var(--text-primary);
+}
+
+.asm-line.patched-branch {
+    background: var(--color-green-dim);
+    border: 1px dashed var(--border-green);
+    color: var(--text-primary);
+}
+
+.asm-addr {
+    width: 95px;
+    color: var(--text-muted);
+}
+
+.asm-bytes {
+    width: 90px;
+    color: var(--text-muted);
+    font-weight: 300;
+}
+
+.asm-op {
+    width: 60px;
+    color: var(--color-cyan);
+    font-weight: bold;
+}
+
+.asm-args {
+    width: 100px;
+    color: var(--text-primary);
+}
+
+.asm-comment {
+    color: var(--text-muted);
+    font-style: italic;
+    flex: 1;
+    text-align: left;
+    padding-left: 10px;
+}
+
+.patcher-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.patcher-controls button {
+    flex: 1;
+    padding: 8px;
+}
+
+.binary-patch-matrix {
+    margin-top: 10px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border-dim);
+    padding: 8px 12px;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.matrix-title {
+    font-family: var(--font-tech);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.matrix-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+}
+
+/* Control Flow Graph Container */
+.patcher-cfg-view .cfg-graph-container {
+    flex: 1;
+    background: rgba(5, 7, 12, 0.95);
+    border: 1px solid var(--border-dim);
+    border-radius: 0 0 4px 4px;
+    position: relative;
+    overflow: hidden;
+    min-height: 290px;
+}
+
+/* CFG Node boxes styling */
+.cfg-node {
+    position: absolute;
+    background: rgba(16, 22, 38, 0.9);
+    border: 1px solid var(--border-dim);
+    border-radius: 3px;
+    width: 140px;
+    padding: 6px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    line-height: 1.3;
+    z-index: 5;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.cfg-node:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(255,255,255,0.05);
+}
+
+.cfg-node .node-title {
+    background: rgba(0,0,0,0.3);
+    padding: 3px 5px;
+    margin: -6px -6px 5px -6px;
+    font-family: var(--font-tech);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--border-dim);
+    color: var(--color-cyan);
+}
+
+.cfg-node.decision-node {
+    border-left: 3px solid var(--color-purple);
+    top: 90px;
+    left: calc(50% - 70px);
+}
+
+.cfg-node.decision-node.patched {
+    border-left-color: var(--color-green);
+}
+
+.cfg-node.success-node {
+    border-left: 3px solid var(--color-green);
+    top: 195px;
+    left: 15px;
+    width: 145px;
+}
+
+.cfg-node.fail-node {
+    border-left: 3px solid var(--color-red);
+    top: 195px;
+    right: 15px;
+    width: 145px;
+}
+
+.cfg-node#cfg-node-start {
+    top: 12px;
+    left: calc(50% - 70px);
+}
+
+.accent-green-text {
+    color: var(--color-green) !important;
+}
+
+.accent-red-text {
+    color: var(--color-red) !important;
+}
+
+/* Connective SVG Paths overlay */
+.cfg-connections {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.cfg-connections path {
+    transition: stroke 0.4s ease, stroke-width 0.4s ease;
+}
+
+/* Active Signal Flow pulsing dot */
+.pulse-particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background-color: var(--color-purple);
+    border-radius: 50%;
+    z-index: 6;
+    offset-path: path("M 160,50 L 160,88"); /* Set coordinates dynamically */
+    offset-rotate: auto;
+    animation: flowPulse 2.8s infinite linear;
+    box-shadow: 0 0 10px var(--color-purple);
+}
+
+.pulse-particle.patched-flow {
+    background-color: var(--color-green);
+    box-shadow: 0 0 10px var(--color-green);
+}
+
+/* =====================================
+   VISUALIZER 2: DEBUGGER WORKSPACE (x64)
+   ===================================== */
+.debugger-toolbar {
+    display: flex;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border-dim);
+    padding: 6px 12px;
+    border-radius: 4px;
+    align-items: center;
+    gap: 10px;
+}
+
+.dbg-speed-display {
+    margin-left: auto;
+    font-family: var(--font-tech);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.debugger-layout-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 15px;
+    min-height: 330px;
+}
+
+.debugger-panel {
+    background: rgba(5,7,12,0.9);
+    border: 1px solid var(--border-dim);
+    border-radius: 0 0 4px 4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.dbg-disasm-panel {
+    flex: 1;
+}
+
+/* Step Disassembly Panel Rows */
+.debugger-asm-rows {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 290px;
+}
+
+.dbg-asm-row {
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    padding: 3px 6px;
+    border-radius: 2px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.dbg-asm-row.dbg-current-eip {
+    background: rgba(57, 255, 20, 0.08);
+    border-left-color: var(--color-green);
+    color: var(--text-primary);
+}
+
+.dbg-asm-row.dbg-current-eip .dbg-addr {
+    color: var(--color-green);
+    font-weight: bold;
+}
+
+.dbg-asm-row.dbg-breakpoint {
+    border-left-color: var(--color-red);
+}
+
+.dbg-asm-row.dbg-breakpoint .dbg-bullet {
+    width: 6px;
+    height: 6px;
+    background: var(--color-red);
+    border-radius: 50%;
+    margin-right: 5px;
+    box-shadow: 0 0 6px var(--color-red);
+    display: inline-block;
+}
+
+.dbg-bullet {
+    width: 6px;
+    display: inline-block;
+}
+
+.dbg-addr {
+    width: 90px;
+    color: var(--text-muted);
+}
+
+.dbg-op {
+    width: 60px;
+    color: var(--color-cyan);
+    font-weight: bold;
+}
+
+.dbg-args {
+    width: 110px;
+    color: var(--text-primary);
+}
+
+.dbg-comment {
+    color: var(--text-muted);
+    font-style: italic;
+    flex: 1;
+    padding-left: 10px;
+}
+
+/* CPU Register Tables / Stack panels sidebar */
+.dbg-side-data {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dbg-registers-panel {
+    flex: 1.2;
+}
+
+.registers-table-container {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 160px;
+}
+
+.registers-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.registers-table th, .registers-table td {
+    padding: 4px 8px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.registers-table th {
+    background: rgba(0,0,0,0.3);
+    font-family: var(--font-tech);
+    color: var(--text-secondary);
+    letter-spacing: 0.03em;
+}
+
+.registers-table td:first-child {
+    font-weight: bold;
+    color: var(--color-cyan);
+}
+
+.registers-table tr.register-highlight td {
+    background: rgba(57, 255, 20, 0.06);
+    color: var(--color-green) !important;
+}
+
+.registers-table tr.register-highlight td:first-child {
+    color: var(--color-green);
+}
+
+/* Call Stack rows styling */
+.dbg-stack-panel {
+    flex: 1;
+}
+
+.stack-rows {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 110px;
+}
+
+.stack-row {
+    display: flex;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    background: rgba(0,0,0,0.2);
+    padding: 3px 8px;
+    border-radius: 2px;
+    border-left: 2px solid transparent;
+}
+
+.stack-row.active-sp {
+    border-left-color: var(--color-purple);
+    background: rgba(189, 0, 255, 0.05);
+    color: var(--text-primary);
+}
+
+.stack-offset {
+    width: 70px;
+    color: var(--text-muted);
+}
+
+.stack-val {
+    width: 140px;
+    color: var(--color-cyan);
+}
+
+.stack-comment {
+    color: var(--text-muted);
+    font-style: italic;
+    flex: 1;
+}
+
+/* ======================================
+   COLUMN 3: RIGHT SIDEBAR KNOWLEDGE CARDS
+   ====================================== */
+.accordion-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.vault-card {
+    background: rgba(10, 14, 26, 0.85);
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.vault-card-header {
+    background: rgba(15, 23, 42, 0.6);
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    border-bottom: 1px solid transparent;
+}
+
+.vault-card-header:hover {
+    background: rgba(0, 240, 255, 0.04);
+}
+
+.vault-card-header h3 {
+    font-family: var(--font-tech);
+    font-size: 12px;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+    font-weight: normal;
+}
+
+.vault-card .toggle-icon {
+    font-size: 8px;
+    color: var(--text-muted);
+    transition: transform 0.3s ease;
+}
+
+.vault-card-body {
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+}
+
+/* Expanded card state */
+.vault-card.expanded {
+    border-color: var(--border-cyan);
+    box-shadow: 0 4px 15px rgba(0, 240, 255, 0.03);
+}
+
+.vault-card.expanded .vault-card-header {
+    border-bottom-color: var(--border-dim);
+    background: rgba(15, 23, 42, 0.8);
+}
+
+.vault-card.expanded .vault-card-header h3 {
+    color: var(--color-cyan);
+    text-shadow: 0 0 5px var(--color-cyan-glow);
+}
+
+.vault-card.expanded .toggle-icon {
+    transform: rotate(180deg);
+    color: var(--color-cyan);
+}
+
+.vault-card.expanded .vault-card-body {
+    padding: 12px;
+    max-height: 250px;
+    opacity: 1;
+    overflow-y: auto;
+}
+
+/* Styled technical checklist */
+.technical-bullet-list {
+    list-style: none;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.technical-bullet-list li {
+    font-size: 11px;
+    color: var(--text-secondary);
+    position: relative;
+    padding-left: 14px;
+    line-height: 1.4;
+}
+
+.technical-bullet-list li::before {
+    content: "▫";
+    position: absolute;
+    left: 0;
+    color: var(--color-cyan);
+    font-weight: bold;
+}
+
+.technical-bullet-list li strong {
+    color: var(--text-primary);
+}
+
+/* ==================================
+   SYSTEM FOOTER & MOCK TERMINAL SHELL
+   ================================== */
+.app-footer {
+    height: 135px;
+    background: rgba(6, 8, 14, 0.95);
+    border-top: 2px solid var(--border-cyan);
+    padding: 8px 15px 12px 15px;
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.5);
+    z-index: 10;
+}
+
+.console-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.console-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-tech);
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.console-title {
+    color: var(--color-cyan);
+}
+
+.cursor-blink {
+    animation: blink 1s step-end infinite;
+}
+
+.console-output-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.console-line {
+    color: var(--text-secondary);
+}
+
+.console-line .c-sys {
+    color: var(--color-purple);
+}
+
+.console-line .c-dbg {
+    color: var(--color-cyan);
+}
+
+.console-line .c-succ {
+    color: var(--color-green);
+    font-weight: bold;
+}
+
+.console-line .c-warn {
+    color: var(--color-red);
+    font-weight: bold;
+}
+
+.console-line .c-user {
+    color: #ffd700;
+}
+
+/* Terminal Command Input Box */
+.console-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding-top: 5px;
+}
+
+.prompt-prefix {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-green);
+}
+
+#terminal-input-field {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+#terminal-input-field::placeholder {
+    color: var(--text-muted);
+}
+
+/* 10. SYSTEM RESPONSIVE MEDIA QUERIES */
+@media (max-width: 1100px) {
+    .hud-grid {
+        grid-template-columns: 260px 1fr;
+    }
+    .right-panel {
+        display: none; /* Hide knowledge base card column on moderate screens */
+    }
+}
+
+@media (max-width: 800px) {
+    .hud-grid {
+        grid-template-columns: 1fr;
+    }
+    .left-panel {
+        display: none; /* Hide toolchain sidebar on mobile completely, focus on core interactive panels */
+    }
+    .hide-mobile {
+        display: none !important;
+    }
+}
+
+/* 11. KEYFRAME SPECIFIC ANIMATIONS */
+@keyframes flash {
+    0% { opacity: 0.25; filter: drop-shadow(0 0 1px var(--color-cyan-glow)); }
+    100% { opacity: 1; filter: drop-shadow(0 0 10px var(--color-cyan)); }
+}
+
+@keyframes blink {
+    from, to { color: transparent; }
+    50% { color: var(--color-cyan); }
+}
+
+@keyframes flowPulse {
+    0% {
+        offset-distance: 0%;
+    }
+    100% {
+        offset-distance: 100%;
+    }
+}
